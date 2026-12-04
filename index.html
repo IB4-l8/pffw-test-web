@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cap Famille — Comparateur Post-Études (Suisse / Canton NE)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+          colors: {
+            brand: { 50: '#eef2ff', 100: '#e0e7ff', 600: '#4338ca', 700: '#3730a3', 800: '#312e81' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    /* Custom range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none; height: 6px; border-radius: 9999px; background: #e2e8f0; outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 50%;
+      background: #3730a3; cursor: pointer; border: 2px solid #ffffff; box-shadow: 0 1px 4px rgba(15,23,42,0.25);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.12); }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px; height: 18px; border-radius: 50%; background: #3730a3; cursor: pointer;
+      border: 2px solid #ffffff; box-shadow: 0 1px 4px rgba(15,23,42,0.25);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- =====================================================================
+       1. ÉCRAN DE VERROUILLAGE (SÉCURITÉ PAR MOT DE PASSE)
+       ===================================================================== -->
+  <div id="lock-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-slate-50 via-indigo-50/40 to-emerald-50/30 p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white p-8 shadow-xl shadow-slate-200/70 border border-slate-200">
+      <div class="flex flex-col items-center text-center">
+        <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-700 border border-indigo-100">
+          <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+        </div>
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200 mb-3">
+          <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+          100 % Anonyme — Données locales uniquement
+        </span>
+        <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Espace Privé — Projet de Couple</h1>
+        <p class="mt-2 text-sm text-slate-500">
+          Cap Famille • Comparateur Post-Études (Suisse / Canton NE).<br>
+          Saisissez votre mot de passe partagé pour accéder à l'analyse.
+        </p>
+      </div>
+
+      <form id="unlock-form" class="mt-6 space-y-4">
+        <div>
+          <label for="password-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Mot de passe</label>
+          <div class="relative">
+            <input id="password-input" type="password" autocomplete="current-password" placeholder="••••••••••"
+              class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 pr-11 text-sm text-slate-900 focus:border-indigo-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100 transition">
+            <button type="button" id="toggle-pwd-btn" aria-label="Afficher ou masquer le mot de passe"
+              class="absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-400 hover:text-slate-700">
+              <svg id="eye-icon" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+              </svg>
+            </button>
+          </div>
+          <p id="lock-error" class="mt-2 hidden text-xs font-medium text-red-600 flex items-center gap-1">
+            <span>Mot de passe incorrect. Vérifiez votre saisie et réessayez.</span>
+          </p>
+        </div>
+
+        <button type="submit"
+          class="w-full rounded-xl bg-indigo-700 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition">
+          Ouvrir notre espace comparatif
+        </button>
+      </form>
+
+      <div class="mt-6 border-t border-slate-100 pt-4 text-center text-xs text-slate-400">
+        Aucun serveur, aucun suivi, aucune donnée nominative.<br>
+        Mot de passe par défaut initial : <code class="rounded bg-slate-100 px-1.5 py-0.5 text-slate-600 font-mono">famille2026</code>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       2. APPLICATION PRINCIPALE (MASQUÉE TANT QUE VERROUILLÉE)
+       ===================================================================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col">
+
+    <!-- Barre supérieure sticky -->
+    <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-md">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="flex h-16 items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-700 text-white font-bold shadow-sm">
+              CF
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <h1 class="truncate text-base sm:text-lg font-bold tracking-tight text-slate-900">Cap Famille</h1>
+                <span class="hidden sm:inline-flex rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 border border-indigo-100">Canton NE • 2026</span>
+              </div>
+              <p class="truncate text-xs text-slate-500 hidden md:block">Comparateur Post-Études : Armée, Civil, PCi, Master & Patrimoine</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="open-share-modal-btn" type="button"
+              class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 transition">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+              </svg>
+              <span class="hidden sm:inline">Partager sur Tiiny.host</span>
+              <span class="sm:hidden">Partager</span>
+            </button>
+            <button id="lock-btn" type="button" title="Verrouiller l'application"
+              class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">
+              <svg class="h-4 w-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+              </svg>
+              <span class="hidden sm:inline">Verrouiller</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Navigation par onglets -->
+        <nav id="tabs-nav" class="flex gap-1 overflow-x-auto no-scrollbar -mb-px pb-0.5" aria-label="Onglets">
+          <button data-tab="overview" class="tab-btn whitespace-nowrap border-b-2 border-indigo-700 px-3.5 py-2.5 text-sm font-semibold text-indigo-700 transition">1. Vue d'ensemble</button>
+          <button data-tab="charts" class="tab-btn whitespace-nowrap border-b-2 border-transparent px-3.5 py-2.5 text-sm font-medium text-slate-500 hover:text-slate-800 transition">2. Courbes & Patrimoine</button>
+          <button data-tab="simulator" class="tab-btn whitespace-nowrap border-b-2 border-transparent px-3.5 py-2.5 text-sm font-medium text-slate-500 hover:text-slate-800 transition">3. Simulateur & Budget</button>
+          <button data-tab="table" class="tab-btn whitespace-nowrap border-b-2 border-transparent px-3.5 py-2.5 text-sm font-medium text-slate-500 hover:text-slate-800 transition">4. Tableau Complet</button>
+          <button data-tab="guide" class="tab-btn whitespace-nowrap border-b-2 border-transparent px-3.5 py-2.5 text-sm font-medium text-slate-500 hover:text-slate-800 transition">5. Guide Vulgarisé</button>
+          <button data-tab="checklist" class="tab-btn whitespace-nowrap border-b-2 border-transparent px-3.5 py-2.5 text-sm font-medium text-slate-500 hover:text-slate-800 transition">6. Plan d'Action</button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Bandeau profil anonyme -->
+    <div class="bg-indigo-950 text-indigo-100">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span class="font-semibold text-white">Profil anonyme :</span>
+          <span>Conjoint 1 : Bachelor Ing. Mécanique (option Énergie)</span>
+          <span class="text-indigo-400">•</span>
+          <span>Conjoint 2 : Fin d'études dans 18 mois</span>
+          <span class="text-indigo-400">•</span>
+          <span>1 enfant</span>
+          <span class="text-indigo-400">•</span>
+          <span>Canton de Neuchâtel</span>
+        </div>
+        <div id="header-budget-badge" class="font-semibold text-emerald-300 tabular-nums"></div>
+      </div>
+    </div>
+
+    <!-- Contenu principal -->
+    <main class="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6 lg:px-8 py-6">
+
+      <!-- =================================================================
+           ONGLET 1 : VUE D'ENSEMBLE & CLASSEMENT
+           ================================================================= -->
+      <section id="tab-overview" class="tab-panel space-y-6">
+        <!-- Curseurs de priorités du couple -->
+        <div class="rounded-2xl bg-white p-5 sm:p-6 shadow-sm border border-slate-200">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Ce qui compte le plus pour nous deux</h2>
+              <p class="text-sm text-slate-500">Ajustez nos priorités ensemble : le classement et les notes sur 10 s'adaptent instantanément.</p>
+            </div>
+            <span class="inline-flex self-start sm:self-auto items-center rounded-lg bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
+              Recalcul en temps réel
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="rounded-xl bg-slate-50 p-4 border border-slate-200/70">
+              <div class="flex items-center justify-between mb-2">
+                <label for="w-family" class="text-sm font-semibold text-slate-800">Vie de famille & Présence</label>
+                <span id="w-family-val" class="text-sm font-bold text-indigo-700 tabular-nums">45 %</span>
+              </div>
+              <input id="w-family" type="range" min="0" max="100" value="45" class="w-full">
+              <p class="mt-1.5 text-xs text-slate-500">Limiter les nuits loin de la maison et la charge mentale pendant les études de Conjoint 2.</p>
+            </div>
+
+            <div class="rounded-xl bg-slate-50 p-4 border border-slate-200/70">
+              <div class="flex items-center justify-between mb-2">
+                <label for="w-finance" class="text-sm font-semibold text-slate-800">Sécurité Financière & Patrimoine</label>
+                <span id="w-finance-val" class="text-sm font-bold text-emerald-700 tabular-nums">35 %</span>
+              </div>
+              <input id="w-finance" type="range" min="0" max="100" value="35" class="w-full">
+              <p class="mt-1.5 text-xs text-slate-500">Trésorerie sereine sur les 18 premiers mois et patrimoine net à 10 ans (épargne + LPP).</p>
+            </div>
+
+            <div class="rounded-xl bg-slate-50 p-4 border border-slate-200/70">
+              <div class="flex items-center justify-between mb-2">
+                <label for="w-career" class="text-sm font-semibold text-slate-800">Carrière & Projet Master</label>
+                <span id="w-career-val" class="text-sm font-bold text-amber-700 tabular-nums">20 %</span>
+              </div>
+              <input id="w-career" type="range" min="0" max="100" value="20" class="w-full">
+              <p class="mt-1.5 text-xs text-slate-500">Possibilité de faire un Master (Énergie / Mécanique) et continuité professionnelle.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Podium / Cartes des 8 scénarios -->
+        <div id="scenario-cards-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Injecté dynamiquement par JS -->
+        </div>
+      </section>
+
+      <!-- =================================================================
+           ONGLET 2 : COURBES & PATRIMOINE (10 ANS)
+           ================================================================= -->
+      <section id="tab-charts" class="tab-panel hidden space-y-6">
+        <!-- Graphique 1 : Courbes de patrimoine 10 ans -->
+        <div class="rounded-2xl bg-white p-5 sm:p-6 shadow-sm border border-slate-200">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">1. Évolution du patrimoine net sur 10 ans</h2>
+              <p class="text-sm text-slate-500">Épargne liquide cumulée + capital 2e pilier (LPP) accumulé − taxe d'exemption (TEO) payée.</p>
+            </div>
+            <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start">
+              <button id="wealth-mode-total" type="button" class="rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-indigo-700 shadow-sm transition">
+                Patrimoine total (Épargne + LPP)
+              </button>
+              <button id="wealth-mode-liquid" type="button" class="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 transition">
+                Épargne liquide seule
+              </button>
+            </div>
+          </div>
+          <!-- Cases à cocher pour filtrer les courbes -->
+          <div id="wealth-toggles" class="flex flex-wrap gap-2 mb-4"></div>
+          <div class="relative h-80 sm:h-96 w-full">
+            <canvas id="chart-wealth"></canvas>
+          </div>
+        </div>
+
+        <!-- Graphique 2 & Graphique 3 côte à côte sur grand écran -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Graphique 2 : Trésorerie 18 premiers mois -->
+          <div class="rounded-2xl bg-white p-5 sm:p-6 shadow-sm border border-slate-200">
+            <h2 class="text-lg font-bold text-slate-900">2. Trésorerie mensuelle — Les 18 mois critiques</h2>
+            <p class="text-sm text-slate-500 mb-4">Cash-flow net moyen disponible pendant la fin d'études de Conjoint 2 vs budget cible (ligne rouge).</p>
+            <div class="relative h-80 w-full">
+              <canvas id="chart-cashflow"></canvas>
+            </div>
+          </div>
+
+          <!-- Graphique 3 : Carte Équilibre -->
+          <div class="rounded-2xl bg-white p-5 sm:p-6 shadow-sm border border-slate-200">
+            <h2 class="text-lg font-bold text-slate-900">3. Carte Équilibre : Patrimoine vs Nuits loin de la famille</h2>
+            <p class="text-sm text-slate-500 mb-4">La zone idéale se situe <strong class="text-emerald-700">en haut à gauche</strong> (0 nuit d'absence et patrimoine élevé).</p>
+            <div class="relative h-80 w-full">
+              <canvas id="chart-scatter"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Graphique 4 : Décomposition financière sur 10 ans -->
+        <div class="rounded-2xl bg-white p-5 sm:p-6 shadow-sm border border-slate-200">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">4. Décomposition financière détaillée sur 10 ans</h2>
+              <p class="text-sm text-slate-500">Visualisez l'origine des flux financiers pour un scénario précis.</p>
+            </div>
+            <select id="breakdown-scenario-select" class="rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm font-medium text-slate-800 focus:border-indigo-600 focus:outline-none">
+              <!-- Options injectées par JS -->
+            </select>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="chart-breakdown"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           ONGLET 3 : SIMULATEUR & PARAMÈTRES DU FOYER
+           ================================================================= -->
+      <section id="tab-simulator" class="tab-panel hidden space-y-6">
+        <div class="rounded-2xl bg-white p-5 sm:p-6 shadow-sm border border-slate-200">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Paramètres du Foyer (Canton de Neuchâtel)</h2>
+              <p class="text-sm text-slate-500">Chaque ajustement met instantanément à jour les 8 scénarios, le classement et tous les graphiques.</p>
+            </div>
+            <button id="reset-params-btn" type="button"
+              class="inline-flex items-center gap-1.5 self-start rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">
+              Réinitialiser par défaut
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Colonne gauche : Revenus & Carrière -->
+            <div class="space-y-5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-700">Revenus & Carrière</h3>
+
+              <div class="rounded-xl bg-slate-50 p-4 border border-slate-200/70">
+                <div class="flex justify-between items-center mb-1.5">
+                  <label for="param-sal1" class="text-sm font-semibold text-slate-800">Salaire brut annuel initial Conjoint 1</label>
+                  <span id="val-sal1" class="text-sm font-bold text-indigo-700 tabular-nums">82 000 CHF</span>
+                </div>
+                <input id="param-sal1" type="range" min="65000" max="115000" step="1000" value="82000" class="w-full">
+                <p class="mt-1 text-xs text-slate-500">Ingénieur Bachelor junior en Suisse romande / Arc jurassien (env. 78k–88k CHF).</p>
+              </div>
+
+              <div class="rounded-xl bg-slate-50 p-4 border border-slate-200/70">
+                <div class="flex justify-between items-center mb-1.5">
+                  <label for="param-sal2" class="text-sm font-semibold text-slate-800">Salaire brut annuel futur Conjoint 2 (après 18 mois)</label>
+                  <span id="val-sal2" class="text-sm font-bold text-indigo-700 tabular-nums">60 000 CHF</span>
+                </div>
+                <input id="param-sal2" type="range" min="0" max="100000" step="2000" value="60000" class="w-full">
+                <p class="mt-1 text-xs text-slate-500">Revenu estimé à temps partiel ou plein temps dès la fin des études (mois 19).</p>
+              </div>
+
+              <div class="rounded-xl bg-slate-50 p-4 border border-slate-200/70">
+                <div class="flex justify-between items-center mb-1.5">
+                  <label for="param-master-bonus" class="text-sm font-semibold text-slate-800">Prime salariale grâce au Master (dès l'année 4)</label>
+                  <span id="val-master-bonus" class="text-sm font-bold text-emerald-700 tabular-nums">+10 %</span>
+                </div>
+                <input id="param-master-bonus" type="range" min="0" max="25" step="1" value="10" class="w-full">
+              </div>
+
+              <div class="rounded-xl bg-slate-50 p-4 border border-slate-200/70">
+                <div class="flex justify-between items-center mb-1.5">
+                  <label for="param-yield" class="text-sm font-semibold text-slate-800">Rendement annuel moyen (Épargne / LPP)</label>
+                  <span id="val-yield" class="text-sm font-bold text-indigo-700 tabular-nums">2.5 %</span>
+                </div>
+                <input id="param-yield" type="range" min="0" max="6" step="0.5" value="2.5" class="w-full">
+              </div>
+
+              <div class="rounded-xl bg-indigo-50/60 p-4 border border-indigo-200/70">
+                <label for="param-study-mode" class="block text-sm font-semibold text-indigo-950 mb-2">Option du scénario 8 « Suite d'études immédiate »</label>
+                <select id="param-study-mode" class="w-full rounded-xl border border-indigo-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-indigo-600 focus:outline-none">
+                  <option value="mse60">Master MSE en emploi (60 % salaire pendant 3 ans)</option>
+                  <option value="fulltime">Master temps plein (EPFL / MSE — 0 % salaire pendant 2.5 ans)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Colonne droite : Budget & Charges Neuchâtel -->
+            <div class="space-y-5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-700">Budget du Foyer & LAMal (NE)</h3>
+
+              <div class="rounded-xl bg-slate-50 p-4 border border-slate-200/70">
+                <div class="flex justify-between items-center mb-1.5">
+                  <label for="param-expenses" class="text-sm font-semibold text-slate-800">Dépenses mensuelles du foyer (hors impôts)</label>
+                  <span id="val-expenses" class="text-sm font-bold text-slate-900 tabular-nums">4 600 CHF/mois</span>
+                </div>
+                <input id="param-expenses" type="range" min="3000" max="7500" step="100" value="4600" class="w-full">
+
+                <!-- Mini-calculateur dépliable -->
+                <details class="mt-3 rounded-lg bg-white border border-slate-200 p-3">
+                  <summary class="cursor-pointer text-xs font-semibold text-indigo-700 select-none">
+                    Ouvrir le détail du budget mensuel (Mini-calculateur)
+                  </summary>
+                  <div class="mt-3 grid grid-cols-2 gap-3 text-xs">
+                    <div>
+                      <label class="block text-slate-500 mb-1">Loyer 3.5p + charges</label>
+                      <input id="bud-rent" type="number" value="1650" step="50" class="bud-part w-full rounded-lg border border-slate-200 px-2.5 py-1.5 tabular-nums">
+                    </div>
+                    <div>
+                      <label class="block text-slate-500 mb-1">LAMal famille (3 pers.)</label>
+                      <input id="bud-lamal" type="number" value="1050" step="50" class="bud-part w-full rounded-lg border border-slate-200 px-2.5 py-1.5 tabular-nums">
+                    </div>
+                    <div>
+                      <label class="block text-slate-500 mb-1">Alimentation & vie</label>
+                      <input id="bud-food" type="number" value="1100" step="50" class="bud-part w-full rounded-lg border border-slate-200 px-2.5 py-1.5 tabular-nums">
+                    </div>
+                    <div>
+                      <label class="block text-slate-500 mb-1">Mobilité, crèche, divers</label>
+                      <input id="bud-misc" type="number" value="800" step="50" class="bud-part w-full rounded-lg border border-slate-200 px-2.5 py-1.5 tabular-nums">
+                    </div>
+                  </div>
+                </details>
+              </div>
+
+              <div class="rounded-xl bg-emerald-50/70 p-4 border border-emerald-200">
+                <label class="flex items-start gap-3 cursor-pointer">
+                  <input id="param-ocam" type="checkbox" checked class="mt-1 h-4 w-4 rounded border-emerald-400 text-emerald-600 focus:ring-emerald-500">
+                  <div>
+                    <span class="block text-sm font-semibold text-emerald-950">Subside LAMal OCAM obtenu (18 premiers mois) : −400 CHF/mois</span>
+                    <span class="block text-xs text-emerald-800/80 mt-0.5">Basé sur votre dernière taxation d'études (RDU bas). Allège le budget cible pendant la fin d'études de Conjoint 2.</span>
+                  </div>
+                </label>
+              </div>
+
+              <div class="rounded-xl bg-slate-50 p-4 border border-slate-200/70">
+                <div class="flex justify-between items-center mb-1.5">
+                  <label for="param-lamal1" class="text-sm font-semibold text-slate-800">Prime LAMal adulte Conjoint 1 (suspendue si service &gt; 60j)</label>
+                  <span id="val-lamal1" class="text-sm font-bold text-indigo-700 tabular-nums">490 CHF/mois</span>
+                </div>
+                <input id="param-lamal1" type="range" min="300" max="700" step="10" value="490" class="w-full">
+                <p class="mt-1 text-xs text-slate-500">Économie directe totale dès que la période de service dépasse 60 jours consécutifs.</p>
+              </div>
+
+              <!-- Résumé des constantes NE appliquées -->
+              <div class="rounded-xl bg-slate-100/80 p-4 text-xs text-slate-600 space-y-1">
+                <div class="font-semibold text-slate-800 mb-1">Hypothèses cantonales NE / fédérales 2026 intégrées :</div>
+                <div>• Allocations familiales NE : <strong class="text-slate-800">220 CHF/mois</strong> (2 640 CHF/an)</div>
+                <div>• Plancher APG père (sans emploi préalable) : <strong class="text-slate-800">110 CHF/jour</strong></div>
+                <div>• APG salarié père (dès 4 sem. d'emploi) : <strong class="text-slate-800">80 % salaire + 22 CHF/j</strong> (plafond 275 CHF/j)</div>
+                <div>• Défraiements Service Civil (net d'impôt) : <strong class="text-slate-800">~650 CHF/mois</strong> (repas + poche + trajets)</div>
+                <div>• Croissance salariale estimée : <strong class="text-slate-800">+2.5 %/an</strong> • LPP combinée : <strong class="text-slate-800">~10 %</strong> du salaire coordonné</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           ONGLET 4 : TABLEAU COMPARATIF COMPLET
+           ================================================================= -->
+      <section id="tab-table" class="tab-panel hidden">
+        <div class="rounded-2xl bg-white shadow-sm border border-slate-200 overflow-hidden">
+          <div class="p-5 sm:p-6 border-b border-slate-200">
+            <h2 class="text-lg font-bold text-slate-900">Tableau Comparatif Complet des 8 Scénarios</h2>
+            <p class="text-sm text-slate-500">Vue synthétique ligne par ligne, mise à jour selon vos paramètres du simulateur.</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-3.5 px-4 sticky left-0 bg-slate-50 z-10 min-w-[210px]">Scénario</th>
+                  <th class="py-3.5 px-3 text-right">Jours service</th>
+                  <th class="py-3.5 px-3 text-right">Nuits absent</th>
+                  <th class="py-3.5 px-3 text-right">Trésorerie 18m</th>
+                  <th class="py-3.5 px-3 text-right">Taxe TEO (11 ans)</th>
+                  <th class="py-3.5 px-3 text-right">Écon. LAMal &amp; Civil</th>
+                  <th class="py-3.5 px-3 text-right">Patrimoine 10 ans</th>
+                  <th class="py-3.5 px-3">Grade forcé</th>
+                  <th class="py-3.5 px-3">Compat. Master</th>
+                  <th class="py-3.5 px-4 min-w-[180px]">Impact vie de couple</th>
+                </tr>
+              </thead>
+              <tbody id="full-table-body" class="divide-y divide-slate-100 tabular-nums">
+                <!-- Injecté dynamiquement par JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           ONGLET 5 : VULGARISATION (GUIDE EN 2 MINUTES)
+           ================================================================= -->
+      <section id="tab-guide" class="tab-panel hidden space-y-6">
+        <div class="rounded-2xl bg-gradient-to-r from-indigo-700 to-indigo-900 p-6 text-white shadow-sm">
+          <h2 class="text-xl font-bold">Comprendre les règles suisses en 2 minutes (sans jargon)</h2>
+          <p class="mt-1.5 text-sm text-indigo-100 max-w-3xl">
+            Ce guide résume simplement les mécanismes financiers et familiaux qui comptent vraiment pour notre décision, afin d'en discuter sereinement à deux.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Carte 1 : APG -->
+          <div class="rounded-2xl bg-white p-5 border border-slate-200 shadow-sm">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
+              <h3 class="font-bold text-slate-900">APG &amp; le « Joker Père de Famille »</h3>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Pendant le service (armée ou civil), l'État verse une <strong>Allocation pour Perte de Gain (APG)</strong> :
+            </p>
+            <ul class="mt-2.5 space-y-1.5 text-sm text-slate-600 list-disc pl-5">
+              <li><strong>Sans emploi préalable (étudiant) :</strong> grâce à notre enfant, le minimum légal passe à <strong>110 CHF/jour</strong> (~3 300 CHF/mois brut) au lieu de 69 CHF/j.</li>
+              <li><strong>Dès 4 semaines (160h) de travail avant le service :</strong> l'APG passe à <strong>80 % du salaire + 22 CHF/jour</strong> pour l'enfant (jusqu'à 275 CHF/j), soit quasi 100 % du salaire net maintenu !</li>
+              <li><strong>Frais de garde :</strong> si le service impose des frais de crèche/garde supplémentaires, ils sont remboursés jusqu'à <strong>75 CHF/jour</strong>.</li>
+            </ul>
+          </div>
+
+          <!-- Carte 2 : TEO -->
+          <div class="rounded-2xl bg-white p-5 border border-slate-200 shadow-sm">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
+              </div>
+              <h3 class="font-bold text-slate-900">Taxe d'exemption (TEO)</h3>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Si on ne fait ni armée ni service civil, on paie la <strong>TEO pendant 11 ans</strong> (jusqu'à 37 ans max) :
+            </p>
+            <ul class="mt-2.5 space-y-1.5 text-sm text-slate-600 list-disc pl-5">
+              <li>Montant : <strong>3 % du revenu imposable</strong> (uniquement celui de Conjoint 1, minimum 400 CHF/an).</li>
+              <li>Sur une carrière d'ingénieur, cela représente <strong>~22 000 à 30 000 CHF</strong> à fond perdu sur 11 ans.</li>
+              <li><strong>Bonne nouvelle :</strong> si on paie la taxe quelques années pendant un report, elle est <strong>remboursée à 100 %</strong> une fois tous les jours de service accomplis.</li>
+            </ul>
+          </div>
+
+          <!-- Carte 3 : Armée vs Civil vs Service Long -->
+          <div class="rounded-2xl bg-white p-5 border border-slate-200 shadow-sm">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+              </div>
+              <h3 class="font-bold text-slate-900">Armée vs Service Civil vs Service Long</h3>
+            </div>
+            <ul class="space-y-1.5 text-sm text-slate-600 list-disc pl-5">
+              <li><strong>Armée classique (245 jours) :</strong> 18 semaines d'ER (absent du lundi au samedi) + 6 cours de répétition de 3 semaines.</li>
+              <li><strong>Service Civil (~367 jours = 1,5×) :</strong> plus long sur le papier, mais <strong>retour à la maison chaque soir</strong> (horaires de bureau) + <strong>~650 CHF/mois</strong> de défraiements non imposables (repas, transports, argent de poche).</li>
+              <li><strong>Service Long (300 jours) :</strong> 10 mois d'affilée loin de la maison.</li>
+              <li><strong>Grade forcé :</strong> l'armée a le droit de forcer à devenir sergent 1 fois, mais déposer une demande <strong>E-Zivi</strong> (délai légal de 4 semaines) permet de basculer au civil et bloque tout grade forcé.</li>
+            </ul>
+          </div>
+
+          <!-- Carte 4 : Protection Civile (PCi) -->
+          <div class="rounded-2xl bg-white p-5 border border-slate-200 shadow-sm">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-700">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+              </div>
+              <h3 class="font-bold text-slate-900">Protection Civile (PCi)</h3>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Attention : la PCi <strong>n'est pas un choix libre</strong> si l'on est déclaré apte à l'armée au recrutement. Elle s'applique uniquement si l'on est déclaré inapte armée mais apte PCi.
+            </p>
+            <ul class="mt-2.5 space-y-1.5 text-sm text-slate-600 list-disc pl-5">
+              <li>Instruction de base courte (10 à 19 jours) puis env. <strong>5 à 6 jours/an</strong>, en dormant presque toujours à la maison.</li>
+              <li><strong>Chaque jour de PCi réduit la taxe TEO de 4 %</strong> (ex. 6 jours = −24 % de taxe sur l'année), tout en gardant une carrière 100 % continue.</li>
+            </ul>
+          </div>
+
+          <!-- Carte 5 : Suspension LAMal -->
+          <div class="rounded-2xl bg-white p-5 border border-slate-200 shadow-sm">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-50 text-rose-700">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+              </div>
+              <h3 class="font-bold text-slate-900">Suspension LAMal (&gt; 60 jours)</h3>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Pour toute période de service continu dépassant <strong>60 jours d'affilée</strong> (ER de 18 sem., Service Long, ou affectation longue civile de 180 jours), Conjoint 1 est couvert à 100 % par l'Assurance Militaire sans franchise.
+            </p>
+            <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+              Dans le canton de Neuchâtel, suspendre sa caisse maladie de base économise directement <strong>~490 CHF/mois net</strong> (soit près de <strong>3 000 CHF</strong> sur 6 mois de service civil !).
+            </p>
+          </div>
+
+          <!-- Carte 6 : Les Masters possibles -->
+          <div class="rounded-2xl bg-white p-5 border border-slate-200 shadow-sm">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-700">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 14l9-5-9-5-9 5 9 5z"/><path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+              </div>
+              <h3 class="font-bold text-slate-900">Les Masters possibles (Option Énergie &amp; portes ouvertes)</h3>
+            </div>
+            <ul class="space-y-1.5 text-sm text-slate-600 list-disc pl-5">
+              <li><strong>MSE Energy &amp; Environment (HES-SO / HEIA-FR) :</strong> idéal renouvelables, faisable à temps partiel, et <strong>subventionnable par le canton de Neuchâtel</strong> !</li>
+              <li><strong>MSE Mechanical Engineering (HE-Arc NE / HEIA-FR) :</strong> ultra polyvalent (industrie, énergie, medtech), faisable localement en emploi.</li>
+              <li><strong>MSE BFH (Bienne/Burgdorf) :</strong> très fort en photovoltaïque &amp; batteries, à 25 min de Neuchâtel.</li>
+              <li><strong>Master Innokick (Renens) :</strong> hybride ingénieur + business/innovation.</li>
+              <li><strong>EPFL (Lausanne) :</strong> prestige R&amp;D, mais passerelle + 3 ans plein temps (exigeant financièrement tant qu'il n'y a qu'un salaire).</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           ONGLET 6 : PLAN D'ACTION À DEUX (CHECKLIST)
+           ================================================================= -->
+      <section id="tab-checklist" class="tab-panel hidden space-y-6">
+        <div class="rounded-2xl bg-white p-5 sm:p-6 shadow-sm border border-slate-200">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Notre Plan d'Action Chronologique</h2>
+              <p class="text-sm text-slate-500">Cochez les étapes ensemble : votre progression est sauvegardée localement sur cet appareil.</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <span id="checklist-progress-text" class="text-sm font-bold text-indigo-700 tabular-nums">0 / 9</span>
+              <div class="w-32 h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                <div id="checklist-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="checklist-container" class="space-y-6">
+            <!-- Injecté dynamiquement par JS -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="border-t border-slate-200 bg-white py-4 mt-8">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+        <span>Cap Famille — Outil d'aide à la décision anonyme (estimations indicatives Suisse / Canton NE 2026).</span>
+        <span>Fonctionne 100 % localement dans votre navigateur.</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =====================================================================
+       3. MODALE PARTAGE TIINY.HOST & CHANGEMENT DE MOT DE PASSE
+       ===================================================================== -->
+  <div id="share-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-900">Partager sur Tiiny.host (Changer MDP)</h3>
+        <button id="close-share-modal-btn" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <p class="text-sm text-slate-600 mb-4">
+        Définissez votre propre mot de passe secret, puis téléchargez un fichier <code class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-800">index.html</code> autonome, verrouillé et prêt à être partagé avec votre épouse.
+      </p>
+
+      <div class="space-y-3 mb-5">
+        <label for="new-pwd-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-500">Nouveau mot de passe personnalisé</label>
+        <input id="new-pwd-input" type="text" placeholder="Ex: notreprojet2026"
+          class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 focus:border-indigo-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100">
+        <p id="share-modal-error" class="hidden text-xs font-medium text-red-600">Veuillez saisir un mot de passe d'au moins 4 caractères.</p>
+      </div>
+
+      <button id="download-tiiny-btn" type="button"
+        class="w-full rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 transition flex items-center justify-center gap-2">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        Télécharger index.html prêt pour Tiiny.host
+      </button>
+
+      <div class="mt-5 rounded-xl bg-slate-50 p-4 border border-slate-200 text-xs text-slate-600 space-y-2">
+        <div class="font-bold text-slate-800">3 étapes simples pour publier sur Tiiny.host :</div>
+        <div>1. Rendez-vous sur <strong class="text-indigo-700">tiiny.host</strong> (gratuit, sans installation).</div>
+        <div>2. Glissez-déposez le fichier <strong>index.html</strong> téléchargé ci-dessus et choisissez un lien court anonyme.</div>
+        <div>3. Envoyez le lien et votre mot de passe par message à votre épouse !</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de notification discret -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg transition"></div>
+
+  <!-- =====================================================================
+       4. LOGIQUE JAVASCRIPT COMPLÈTE (SÉCURITÉ, MOTEUR 10 ANS, CHART.JS)
+       ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+         A. SÉCURITÉ PAR MOT DE PASSE & EXPORT TIINY.HOST
+         ------------------------------------------------------------------- */
+      // Tableau de codes de caractères (par défaut: "djsielkf3053")
+      const PWD_CODES = /*PWD_START*/[102,97,109,105,108,108,101,50,48,50,55]/*PWD_END*/;
+
+      function strToCodes(str) {
+        return Array.from(str).map(c => c.charCodeAt(0));
+      }
+
+      function verifyPassword(input) {
+        const codes = strToCodes(input);
+        if (codes.length !== PWD_CODES.length) return false;
+        for (let i = 0; i < codes.length; i++) {
+          if (codes[i] !== PWD_CODES[i]) return false;
+        }
+        return true;
+      }
+
+      const lockScreen = document.getElementById('lock-screen');
+      const appShell = document.getElementById('app-shell');
+      const unlockForm = document.getElementById('unlock-form');
+      const pwdInput = document.getElementById('password-input');
+      const lockError = document.getElementById('lock-error');
+      const togglePwdBtn = document.getElementById('toggle-pwd-btn');
+      const lockBtn = document.getElementById('lock-btn');
+
+      function unlockApp() {
+        sessionStorage.setItem('cap_famille_unlocked', '1');
+        lockScreen.classList.add('hidden');
+        appShell.classList.remove('hidden');
+        pwdInput.value = '';
+        lockError.classList.add('hidden');
+        // Initialiser ou rafraîchir les graphiques une fois visible
+        recalculateAndRender();
+      }
+
+      function lockApp() {
+        sessionStorage.removeItem('cap_famille_unlocked');
+        appShell.classList.add('hidden');
+        lockScreen.classList.remove('hidden');
+        pwdInput.focus();
+      }
+
+      togglePwdBtn.addEventListener('click', () => {
+        pwdInput.type = pwdInput.type === 'password' ? 'text' : 'password';
+      });
+
+      unlockForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (verifyPassword(pwdInput.value.trim())) {
+          unlockApp();
+        } else {
+          lockError.classList.remove('hidden');
+          pwdInput.select();
+        }
+      });
+
+      lockBtn.addEventListener('click', lockApp);
+
+      // Toast helper
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 3200);
+      }
+
+      // Modale Partage Tiiny.host
+      const shareModal = document.getElementById('share-modal');
+      const openShareBtn = document.getElementById('open-share-modal-btn');
+      const closeShareBtn = document.getElementById('close-share-modal-btn');
+      const newPwdInput = document.getElementById('new-pwd-input');
+      const shareModalError = document.getElementById('share-modal-error');
+      const downloadTiinyBtn = document.getElementById('download-tiiny-btn');
+
+      openShareBtn.addEventListener('click', () => {
+        shareModalError.classList.add('hidden');
+        shareModal.classList.remove('hidden');
+        newPwdInput.focus();
+      });
+
+      closeShareBtn.addEventListener('click', () => shareModal.classList.add('hidden'));
+      shareModal.addEventListener('click', (e) => {
+        if (e.target === shareModal) shareModal.classList.add('hidden');
+      });
+
+      downloadTiinyBtn.addEventListener('click', () => {
+        const newPwd = newPwdInput.value.trim();
+        if (newPwd.length < 4) {
+          shareModalError.classList.remove('hidden');
+          return;
+        }
+        shareModalError.classList.add('hidden');
+        const newCodesStr = JSON.stringify(strToCodes(newPwd));
+
+        // Cloner le document courant et réinitialiser l'état visuel (verrouillé, modale fermée)
+        const docClone = document.documentElement.cloneNode(true);
+        const cloneLock = docClone.querySelector('#lock-screen');
+        const cloneApp = docClone.querySelector('#app-shell');
+        const cloneModal = docClone.querySelector('#share-modal');
+        const clonePwdIn = docClone.querySelector('#password-input');
+        const cloneNewPwdIn = docClone.querySelector('#new-pwd-input');
+        if (cloneLock) cloneLock.classList.remove('hidden');
+        if (cloneApp) cloneApp.classList.add('hidden');
+        if (cloneModal) cloneModal.classList.add('hidden');
+        if (clonePwdIn) clonePwdIn.setAttribute('value', '');
+        if (cloneNewPwdIn) cloneNewPwdIn.setAttribute('value', '');
+
+        let htmlStr = '<!DOCTYPE html>\n' + docClone.outerHTML;
+        htmlStr = htmlStr.replace(
+          /\/\*PWD_START\*\/\[[^\]]*\]\/\*PWD_END\*\//,
+          '/*PWD_START*/' + newCodesStr + '/*PWD_END*/'
+        );
+
+        const blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        shareModal.classList.add('hidden');
+        showToast('Fichier index.html téléchargé avec votre nouveau mot de passe !');
+      });
+
+      /* -------------------------------------------------------------------
+         B. NAVIGATION PAR ONGLETS
+         ------------------------------------------------------------------- */
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+      let currentTab = 'overview';
+
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentTab = btn.dataset.tab;
+          tabBtns.forEach(b => {
+            const active = b.dataset.tab === currentTab;
+            b.classList.toggle('border-indigo-700', active);
+            b.classList.toggle('text-indigo-700', active);
+            b.classList.toggle('font-semibold', active);
+            b.classList.toggle('border-transparent', !active);
+            b.classList.toggle('text-slate-500', !active);
+            b.classList.toggle('font-medium', !active);
+          });
+          tabPanels.forEach(p => {
+            p.classList.toggle('hidden', p.id !== 'tab-' + currentTab);
+          });
+          if (currentTab === 'charts') {
+            updateAllCharts();
+          }
+        });
+      });
+
+      /* -------------------------------------------------------------------
+         C. ÉTAT & PARAMÈTRES DU SIMULATEUR
+         ------------------------------------------------------------------- */
+      const DEFAULT_PARAMS = {
+        sal1: 82000,
+        sal2: 60000,
+        expenses: 4600,
+        ocam: true,
+        lamal1: 490,
+        masterBonus: 10,
+        yieldRate: 2.5,
+        studyMode: 'mse60', // 'mse60' ou 'fulltime'
+        wFamily: 45,
+        wFinance: 35,
+        wCareer: 20
+      };
+
+      let params = { ...DEFAULT_PARAMS };
+      let wealthMode = 'total'; // 'total' ou 'liquid'
+      let visibleCurves = new Set(['s1','s2','s3','s4','s5','s6','s7','s8']);
+      let computedScenarios = [];
+
+      // Formatage CHF propre (ex: 12 450 CHF)
+      function fmtCHF(val) {
+        const rounded = Math.round(val);
+        return rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' CHF';
+      }
+
+      /* -------------------------------------------------------------------
+         D. MOTEUR FINANCIER SUISSE / CANTON DE NEUCHÂTEL (10 ANS)
+         ------------------------------------------------------------------- */
+      // Impôt progressif simplifié NE (couple marié + 1 enfant, splitting intégral)
+      function estimateNETax(combinedGross) {
+        const taxable = Math.max(0, combinedGross * 0.78 - 12000);
+        if (taxable <= 25000) return taxable * 0.04;
+        if (taxable <= 60000) return 1000 + (taxable - 25000) * 0.11;
+        if (taxable <= 110000) return 4850 + (taxable - 60000) * 0.17;
+        return 13350 + (taxable - 110000) * 0.22;
+      }
+
+      // Calcul APG journalier pour père de 1 enfant
+      function calcAPGDaily(priorGrossAnnual, hasWorkedPrior) {
+        if (!hasWorkedPrior) return 110; // Plancher légal père
+        const base = Math.min(220, 0.80 * (priorGrossAnnual / 365));
+        return Math.min(275, base + 22);
+      }
+
+      // Définition des 8 scénarios
+      const SCENARIO_DEFS = [
+        {
+          id: 's1',
+          shortName: '1. Emploi 18m → Civil + Master',
+          name: 'Stratégie Optimale : Emploi 18 mois → Service Civil (APG plein) + Master MSE',
+          color: '#059669',
+          days: 367,
+          nights: 0,
+          gradeRisk: 'Nul',
+          masterCompat: 'Excellente (MSE temps partiel)',
+          coupleImpact: 'Très positif : salaire plein pendant les études de Conjoint 2, puis retour à la maison chaque soir.',
+          dailyLife: 'Travail 100% pendant 18 mois (budget confortable), puis 6 mois de Service Civil près de chez vous (horaires de bureau) et Master MSE à temps partiel.',
+          pros: ['0 nuit loin de la famille', 'APG plein (~202 CHF/j) + défraiements civils', 'Master MSE (subventionnable NE) inclus'],
+          cons: ['Service Civil plus long en jours (367j)', 'Master étalé sur 2.5–3 ans en emploi'],
+          careerScore: 9.5
+        },
+        {
+          id: 's2',
+          shortName: '2. 100% Civil immédiat',
+          name: '100 % Service Civil immédiat (tarif étudiant) → Emploi + Master différé',
+          color: '#0ea5e9',
+          days: 367,
+          nights: 0,
+          gradeRisk: 'Nul',
+          masterCompat: 'Bonne (différé)',
+          coupleImpact: 'Positif sur la présence (0 nuit absent), mais budget mensuel plus serré les 6 premiers mois.',
+          dailyLife: 'Vous enchaînez 6 mois de Service Civil dès maintenant en rentrant chaque soir, puis prenez un emploi d\'ingénieur.',
+          pros: ['0 nuit loin de la famille', 'Défraiements civils (~650 CHF/m) + LAMal suspendue', 'Service largement avancé dès l\'année 1'],
+          cons: ['APG au plancher (110 CHF/j) les 6 premiers mois', 'Pas de cotisation LPP pendant 6 mois'],
+          careerScore: 7.5
+        },
+        {
+          id: 's3',
+          shortName: '3. Armée classique (Soldat)',
+          name: 'Armée classique (Soldat 245j) après emploi 6–18 mois',
+          color: '#4338ca',
+          days: 245,
+          nights: 195,
+          gradeRisk: 'Moyen (contrable E-Zivi)',
+          masterCompat: 'Bonne (reports CR)',
+          coupleImpact: 'Exigeant : 4.5 mois d\'absence la semaine (ER), puis 3 semaines/an pendant 6 ans.',
+          dailyLife: 'Emploi initial pour verrouiller l\'APG plein, puis École de Recrues (lundi-samedi) et 6 cours de répétition.',
+          pros: ['Nombre de jours le plus court (245j)', 'APG plein grâce à l\'emploi préalable', 'TEO = 0 CHF'],
+          cons: ['~195 nuits passées hors du foyer', 'Pression pour grader sergent en semaine 5–7'],
+          careerScore: 7.0
+        },
+        {
+          id: 's4',
+          shortName: '4. Hybride : ER + Civil',
+          name: 'Hybride : ER (18 sem.) puis Service Civil (~182j)',
+          color: '#8b5cf6',
+          days: 306,
+          nights: 90,
+          gradeRisk: 'Nul (E-Zivi bloque)',
+          masterCompat: 'Très bonne',
+          coupleImpact: 'Compromis : 4.5 mois intenses d\'ER, puis fini l\'armée à vie et retour à la maison chaque soir au civil.',
+          dailyLife: 'Après l\'emploi initial, vous faites l\'ER (18 sem.) puis basculez sur E-Zivi pour finir le solde en journée près de chez vous.',
+          pros: ['Coupe court aux cours de répétition annuels', 'Protège contre le grade forcé', 'APG plein + défraiements sur la partie civile'],
+          cons: ['Tout de même ~90 nuits d\'absence pendant l\'ER', 'Facteur 1.5 sur les jours restants'],
+          careerScore: 7.8
+        },
+        {
+          id: 's5',
+          shortName: '5. Service Long (300j)',
+          name: 'Service Long (300j d\'affilée) après emploi',
+          color: '#f59e0b',
+          days: 300,
+          nights: 240,
+          gradeRisk: 'Élevé (souvent exigé)',
+          masterCompat: 'Moyenne (bloque 1 an)',
+          coupleImpact: 'Très lourd : 10 mois quasi solo la semaine pour Conjoint 2 avec un jeune enfant.',
+          dailyLife: '10 mois consécutifs sous les drapeaux (lundi-samedi), mais libéré définitivement de toute obligation ensuite.',
+          pros: ['Libéré à vie en une seule fois', '10 mois de LAMal suspendue (~4 900 CHF)', 'APG plein si emploi préalable'],
+          cons: ['~240 nuits hors du foyer en un bloc', 'Risque fort d\'être poussé à grader', 'Coupure nette de 10 mois dans le CV'],
+          careerScore: 6.0
+        },
+        {
+          id: 's6',
+          shortName: '6. Protection Civile (PCi)',
+          name: 'Protection Civile (PCi) + Emploi 100 % (conditionnel)',
+          color: '#14b8a6',
+          days: 70,
+          nights: 5,
+          gradeRisk: 'Nul',
+          masterCompat: 'Excellente',
+          coupleImpact: 'Idéal si déclaré apte PCi au recrutement : présence quotidienne et carrière ininterrompue.',
+          dailyLife: 'Carrière continue à 100 % dès le jour 1, avec ~6 jours de PCi par an réduisant la taxe TEO de 24–30 %.',
+          pros: ['Quasi 0 nuit d\'absence', 'Carrière 100 % continue', 'Réduction TEO de 4 % par jour de PCi'],
+          cons: ['Non choisissable librement (décision recrutement)', 'Taxe TEO résiduelle à payer (~70–75 %)'],
+          careerScore: 8.5
+        },
+        {
+          id: 's7',
+          shortName: '7. Exemption (Taxe TEO)',
+          name: 'Exemption totale (Taxe TEO 3 %) + Emploi 100 %',
+          color: '#dc2626',
+          days: 0,
+          nights: 0,
+          gradeRisk: 'Nul',
+          masterCompat: 'Excellente',
+          coupleImpact: 'Sérénité totale au quotidien (0 absence), mais coût fiscal lourd sur 11 ans.',
+          dailyLife: 'Aucune obligation militaire ni civile. Vous travaillez en continu mais payez 3 % de votre revenu imposable pendant 11 ans.',
+          pros: ['0 jour de service, 0 nuit d\'absence', 'Continuité salariale et LPP maximale', 'Liberté totale d\'organisation'],
+          cons: ['Taxe TEO de ~22 000 à 30 000 CHF sur 11 ans', 'Soumis à décision médicale d\'inaptitude'],
+          careerScore: 8.5
+        },
+        {
+          id: 's8',
+          shortName: '8. Suite d\'études immédiate',
+          name: 'Suite d\'études immédiate (Master) + Service différé',
+          color: '#ec4899',
+          days: 367,
+          nights: 0,
+          gradeRisk: 'Nul',
+          masterCompat: 'Immédiate',
+          coupleImpact: 'Dépend du format : gérable en MSE 60 %, très tendu financièrement en Master temps plein.',
+          dailyLife: 'Vous enchaînez directement avec le Master dès cette année, puis réglez le service civil après le diplôme.',
+          pros: ['Diplôme Master obtenu plus tôt', 'Boost salarial dès l\'année 4', '0 nuit loin de la famille (via civil)'],
+          cons: ['Trésorerie très serrée les 18 premiers mois', 'Double charge d\'études dans le couple'],
+          careerScore: 9.2
+        }
+      ];
+
+      function runSimulation() {
+        const growth = 0.025;
+        const r = params.yieldRate / 100;
+        const famAllowAnnual = 220 * 12; // 2 640 CHF/an NE
+        const ocamSavingMonthly = params.ocam ? 400 : 0;
+        const targetBudget18m = Math.max(0, params.expenses - ocamSavingMonthly);
+
+        computedScenarios = SCENARIO_DEFS.map(def => {
+          let liquid = 0;
+          let lpp = 0;
+          let cumNetIncome = 0;
+          let cumTEO10y = 0;
+          let cumLamalCivilBonus = 0;
+          let teo11yTotal = 0;
+
+          const wealthSeries = [0];
+          const liquidSeries = [0];
+          let cashflow18mSum = 0;
+
+          // Simulation année par année (t = 1 .. 10)
+          for (let y = 1; y <= 10; y++) {
+            const gFactor = Math.pow(1 + growth, y - 1);
+            const baseSal1 = params.sal1 * gFactor;
+            // Conjoint 2 commence au mois 19 (donc 0 en année 1, 50% en année 2, 100% dès année 3)
+            const c2Factor = y === 1 ? 0 : (y === 2 ? 0.5 : 1);
+            const sal2 = params.sal2 * c2Factor * Math.pow(1 + growth, Math.max(0, y - 2));
+
+            let gross1 = baseSal1;
+            let apgGross = 0;
+            let lppEligibleGross = baseSal1;
+            let taxFreeBonus = 0; // défraiements civils + solde + économie LAMal
+            let teoYear = 0;
+            let tuition = 0;
+
+            const masterMult = 1 + (params.masterBonus / 100);
+
+            if (def.id === 's1') {
+              // Emploi 18m (Y1=100%, Y2=6m emploi + 6m Civil APG plein), Y3-Y5 MSE temps partiel (75% emploi + 25% études/solde civil), Y5+ Master bonus
+              if (y === 1) {
+                gross1 = baseSal1;
+              } else if (y === 2) {
+                gross1 = baseSal1 * 0.5;
+                apgGross = calcAPGDaily(baseSal1, true) * 180;
+                lppEligibleGross = baseSal1 * 0.5;
+                taxFreeBonus = (650 + params.lamal1) * 6;
+              } else if (y >= 3 && y <= 5) {
+                gross1 = baseSal1 * 0.78;
+                apgGross = calcAPGDaily(baseSal1, true) * 62; // solde ~187j étalé sur 3 ans
+                lppEligibleGross = baseSal1 * 0.78;
+                taxFreeBonus = 650 * 2;
+                tuition = 1900;
+              } else {
+                gross1 = baseSal1 * masterMult;
+                lppEligibleGross = gross1;
+              }
+            } else if (def.id === 's2') {
+              // Y1: 6m Civil étudiant (110/j) + 6m emploi; Y2-Y4: solde civil APG plein
+              if (y === 1) {
+                gross1 = baseSal1 * 0.5;
+                apgGross = calcAPGDaily(0, false) * 180;
+                lppEligibleGross = baseSal1 * 0.5;
+                taxFreeBonus = (650 + params.lamal1) * 6;
+              } else if (y >= 2 && y <= 4) {
+                gross1 = baseSal1 * 0.83;
+                apgGross = calcAPGDaily(baseSal1, true) * 62;
+                lppEligibleGross = baseSal1 * 0.83;
+                taxFreeBonus = 650 * 2;
+              } else {
+                gross1 = baseSal1;
+                lppEligibleGross = baseSal1;
+              }
+            } else if (def.id === 's3') {
+              // Armée classique après emploi: Y1 emploi 100%, Y2: 4.5m ER (124j) APG plein + 7.5m emploi, Y3-Y8: 1 CR/an (20j)
+              if (y === 1) {
+                gross1 = baseSal1;
+              } else if (y === 2) {
+                gross1 = baseSal1 * 0.62;
+                apgGross = calcAPGDaily(baseSal1, true) * 124;
+                lppEligibleGross = baseSal1; // maintenu si contrat actif
+                taxFreeBonus = (4 * 124) + (params.lamal1 * 4.5);
+              } else if (y >= 3 && y <= 8) {
+                gross1 = baseSal1 * 0.94;
+                apgGross = calcAPGDaily(baseSal1, true) * 20;
+                lppEligibleGross = baseSal1;
+                taxFreeBonus = 4 * 20;
+              } else {
+                gross1 = baseSal1;
+              }
+            } else if (def.id === 's4') {
+              // Hybride: Y1 emploi, Y2: ER 124j APG plein + emploi, Y3: 182j Civil APG plein + emploi
+              if (y === 1) {
+                gross1 = baseSal1;
+              } else if (y === 2) {
+                gross1 = baseSal1 * 0.62;
+                apgGross = calcAPGDaily(baseSal1, true) * 124;
+                lppEligibleGross = baseSal1 * 0.85;
+                taxFreeBonus = (4 * 124) + (params.lamal1 * 4.5);
+              } else if (y === 3) {
+                gross1 = baseSal1 * 0.5;
+                apgGross = calcAPGDaily(baseSal1, true) * 182;
+                lppEligibleGross = baseSal1 * 0.5;
+                taxFreeBonus = (650 + params.lamal1) * 6;
+              } else {
+                gross1 = baseSal1;
+              }
+            } else if (def.id === 's5') {
+              // Service Long 300j: Y1 emploi 100%, Y2: 10m SL (300j) APG plein + 2m emploi
+              if (y === 1) {
+                gross1 = baseSal1;
+              } else if (y === 2) {
+                gross1 = baseSal1 * 0.17;
+                apgGross = calcAPGDaily(baseSal1, true) * 300;
+                lppEligibleGross = baseSal1 * 0.17;
+                taxFreeBonus = (4 * 300) + (params.lamal1 * 10);
+              } else {
+                gross1 = baseSal1 * 0.98; // léger décalage carrière 10m
+                lppEligibleGross = gross1;
+              }
+            } else if (def.id === 's6') {
+              // PCi + Emploi 100%: 15j en Y1 (-60% TEO), ~6j/an ensuite (-24% TEO)
+              gross1 = baseSal1;
+              const baseTeo = (baseSal1 * 0.80) * 0.03;
+              const red = y === 1 ? 0.60 : 0.24;
+              teoYear = baseTeo * (1 - red);
+            } else if (def.id === 's7') {
+              // Exemption totale + Emploi 100%: TEO 3% chaque année
+              gross1 = baseSal1;
+              teoYear = (baseSal1 * 0.80) * 0.03;
+            } else if (def.id === 's8') {
+              // Suite d'études immédiate
+              if (params.studyMode === 'mse60') {
+                if (y <= 3) {
+                  gross1 = baseSal1 * 0.60;
+                  lppEligibleGross = gross1;
+                  tuition = 1900;
+                } else if (y === 4) {
+                  gross1 = baseSal1 * masterMult * 0.5;
+                  apgGross = calcAPGDaily(baseSal1 * masterMult, true) * 180;
+                  lppEligibleGross = gross1;
+                  taxFreeBonus = (650 + params.lamal1) * 6;
+                } else if (y >= 5 && y <= 7) {
+                  gross1 = baseSal1 * masterMult * 0.83;
+                  apgGross = calcAPGDaily(baseSal1 * masterMult, true) * 62;
+                  lppEligibleGross = gross1;
+                  taxFreeBonus = 650 * 2;
+                } else {
+                  gross1 = baseSal1 * masterMult;
+                  lppEligibleGross = gross1;
+                }
+              } else {
+                // Temps plein (EPFL / MSE)
+                if (y <= 2) {
+                  gross1 = 0;
+                  lppEligibleGross = 0;
+                  tuition = 1700;
+                } else if (y === 3) {
+                  gross1 = baseSal1 * 0.4;
+                  lppEligibleGross = gross1;
+                  tuition = 850;
+                } else if (y === 4) {
+                  gross1 = baseSal1 * (masterMult + 0.04) * 0.5;
+                  apgGross = calcAPGDaily(baseSal1 * (masterMult + 0.04), true) * 180;
+                  lppEligibleGross = gross1;
+                  taxFreeBonus = (650 + params.lamal1) * 6;
+                } else if (y >= 5 && y <= 7) {
+                  gross1 = baseSal1 * (masterMult + 0.04) * 0.83;
+                  apgGross = calcAPGDaily(baseSal1 * (masterMult + 0.04), true) * 62;
+                  lppEligibleGross = gross1;
+                  taxFreeBonus = 650 * 2;
+                } else {
+                  gross1 = baseSal1 * (masterMult + 0.04);
+                  lppEligibleGross = gross1;
+                }
+              }
+            }
+
+            // Cotisations sociales & LPP
+            const social1 = gross1 * 0.064 + apgGross * 0.053;
+            const social2 = sal2 * 0.064;
+            const coord1 = Math.max(0, lppEligibleGross - 25725);
+            const coord2 = Math.max(0, sal2 - 25725);
+            const lppEmp1 = coord1 * 0.05; // part salarié
+            const lppEmp2 = coord2 * 0.05;
+            const lppTotalContrib = (coord1 + coord2) * 0.10; // employeur + salarié
+
+            // Impôts NE
+            const taxYear = estimateNETax(gross1 + apgGross + sal2);
+
+            // Revenu net disponible du foyer pour l'année
+            const netHouseholdAnnual = (gross1 + apgGross + sal2) - social1 - social2 - lppEmp1 - lppEmp2 - taxYear + famAllowAnnual + taxFreeBonus - tuition - teoYear;
+
+            // Dépenses annuelles du foyer (avec subside OCAM sur les 18 premiers mois: 12m en Y1, 6m en Y2)
+            const ocamMonths = y === 1 ? 12 : (y === 2 ? 6 : 0);
+            const annualExpenses = params.expenses * 12 - (ocamSavingMonthly * ocamMonths);
+
+            const annualSavings = netHouseholdAnnual - annualExpenses;
+
+            // Capitalisation annuelle
+            liquid = (liquid > 0 ? liquid * (1 + r) : liquid) + annualSavings;
+            lpp = lpp * (1 + r) + lppTotalContrib;
+
+            cumNetIncome += (gross1 + apgGross + sal2 - social1 - social2 - lppEmp1 - lppEmp2 - taxYear + famAllowAnnual);
+            cumTEO10y += teoYear;
+            cumLamalCivilBonus += taxFreeBonus;
+
+            wealthSeries.push(Math.round(liquid + lpp));
+            liquidSeries.push(Math.round(liquid));
+
+            // Trésorerie mensuelle moyenne sur les 18 premiers mois (Y1 complet + moitié de Y2)
+            if (y === 1) {
+              cashflow18mSum += netHouseholdAnnual;
+            } else if (y === 2) {
+              // Pour les 6 premiers mois de Y2, Conjoint 2 est encore étudiant (sans sal2)
+              const netY2FirstHalf = (netHouseholdAnnual - (sal2 * 0.80)) * 0.5;
+              cashflow18mSum += netY2FirstHalf;
+            }
+          }
+
+          // Estimation TEO sur 11 ans (10 ans calculés + 11e année)
+          teo11yTotal = cumTEO10y > 0 ? cumTEO10y * 1.11 : 0;
+
+          const monthlyCashflow18m = cashflow18mSum / 18;
+          const wealth10y = wealthSeries[10];
+
+          return {
+            ...def,
+            wealthSeries,
+            liquidSeries,
+            wealth10y,
+            liquid10y: liquidSeries[10],
+            lpp10y: Math.round(lpp),
+            monthlyCashflow18m: Math.round(monthlyCashflow18m),
+            targetBudget18m,
+            isBelowBudget18m: monthlyCashflow18m < targetBudget18m,
+            teo10y: Math.round(cumTEO10y),
+            teo11y: Math.round(teo11yTotal),
+            lamalCivilBonus: Math.round(cumLamalCivilBonus),
+            cumNetIncome: Math.round(cumNetIncome)
+          };
+        });
+
+        // Calcul du score dynamique /10 selon les 3 curseurs de priorités
+        const maxWealth = Math.max(...computedScenarios.map(s => s.wealth10y));
+        const minWealth = Math.min(...computedScenarios.map(s => s.wealth10y));
+        const wSum = Math.max(1, params.wFamily + params.wFinance + params.wCareer);
+        const wf = params.wFamily / wSum;
+        const wfi = params.wFinance / wSum;
+        const wc = params.wCareer / wSum;
+
+        computedScenarios.forEach(s => {
+          // Note Famille (0..10) basée sur les nuits d'absence
+          const famScore = Math.max(1, 10 - (s.nights / 240) * 8.5);
+          // Note Finance (0..10) : 65% patrimoine 10 ans + 35% confort trésorerie 18m
+          const wealthNorm = maxWealth === minWealth ? 10 : ((s.wealth10y - minWealth) / (maxWealth - minWealth)) * 10;
+          const cashRatio = Math.min(1.25, Math.max(0.4, s.monthlyCashflow18m / Math.max(1, s.targetBudget18m)));
+          const cashScore = Math.min(10, Math.max(1, (cashRatio - 0.5) * 14));
+          const finScore = wealthNorm * 0.65 + cashScore * 0.35;
+
+          // Ajustement carrière pour s8 selon le mode choisi
+          const carScore = (s.id === 's8' && params.studyMode === 'fulltime') ? 9.5 : s.careerScore;
+
+          s.score = Math.round((famScore * wf + finScore * wfi + carScore * wc) * 10) / 10;
+        });
+
+        // Tri décroissant par score
+        computedScenarios.sort((a, b) => b.score - a.score);
+      }
+
+      /* -------------------------------------------------------------------
+         E. RENDU DES VUES (CARTES, TABLEAU, GRAPHIQUES)
+         ------------------------------------------------------------------- */
+      function renderOverviewCards() {
+        const container = document.getElementById('scenario-cards-grid');
+        const targetBudget = Math.max(0, params.expenses - (params.ocam ? 400 : 0));
+        document.getElementById('header-budget-badge').textContent =
+          `Budget cible 18m : ${fmtCHF(targetBudget)}/mois`;
+
+        container.innerHTML = computedScenarios.map((s, idx) => {
+          const rankBadge = idx === 0
+            ? '<span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800 border border-emerald-200">#1 Recommandé</span>'
+            : idx === 1
+            ? '<span class="rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-bold text-indigo-800 border border-indigo-200">#2 Alternative</span>'
+            : `<span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">#${idx + 1}</span>`;
+
+          const cashAlert = s.isBelowBudget18m
+            ? `<span class="inline-flex items-center gap-1 text-xs font-semibold text-red-600 bg-red-50 px-2 py-0.5 rounded-md border border-red-200">Sous le budget (${fmtCHF(s.monthlyCashflow18m - s.targetBudget18m)})</span>`
+            : `<span class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">Couvre le budget</span>`;
+
+          return `
+            <article class="rounded-2xl bg-white p-5 border ${idx === 0 ? 'border-emerald-300 ring-1 ring-emerald-200' : 'border-slate-200'} shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="flex items-start justify-between gap-3 mb-3">
+                  <div class="space-y-1">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      ${rankBadge}
+                      <span class="h-2.5 w-2.5 rounded-full inline-block" style="background:${s.color}"></span>
+                    </div>
+                    <h3 class="text-base font-bold text-slate-900 leading-snug">${s.name}</h3>
+                  </div>
+                  <div class="shrink-0 text-right">
+                    <div class="text-2xl font-extrabold text-indigo-700 tabular-nums">${s.score.toFixed(1)}<span class="text-xs font-medium text-slate-400">/10</span></div>
+                  </div>
+                </div>
+
+                <!-- 3 KPI clés -->
+                <div class="grid grid-cols-3 gap-2.5 my-4">
+                  <div class="rounded-xl bg-slate-50 p-3 border border-slate-100">
+                    <div class="text-[11px] font-medium text-slate-500">Patrimoine 10 ans</div>
+                    <div class="mt-0.5 text-sm sm:text-base font-bold text-slate-900 tabular-nums">${fmtCHF(s.wealth10y)}</div>
+                  </div>
+                  <div class="rounded-xl bg-slate-50 p-3 border border-slate-100">
+                    <div class="text-[11px] font-medium text-slate-500">Trésorerie 18m</div>
+                    <div class="mt-0.5 text-sm sm:text-base font-bold ${s.isBelowBudget18m ? 'text-red-600' : 'text-emerald-700'} tabular-nums">${fmtCHF(s.monthlyCashflow18m)}</div>
+                  </div>
+                  <div class="rounded-xl bg-slate-50 p-3 border border-slate-100">
+                    <div class="text-[11px] font-medium text-slate-500">Nuits absent</div>
+                    <div class="mt-0.5 text-sm sm:text-base font-bold ${s.nights > 100 ? 'text-amber-600' : 'text-slate-900'} tabular-nums">${s.nights} nuits</div>
+                  </div>
+                </div>
+
+                <div class="mb-3">${cashAlert}</div>
+
+                <div class="rounded-xl bg-indigo-50/50 p-3 border border-indigo-100/80 mb-3">
+                  <div class="text-xs font-bold text-indigo-900 mb-0.5">Au quotidien pour nous deux :</div>
+                  <p class="text-xs text-slate-700 leading-relaxed">${s.dailyLife}</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div>
+                    <div class="font-semibold text-emerald-700 mb-1">Points forts</div>
+                    <ul class="space-y-1 text-slate-600">
+                      ${s.pros.map(p => `<li class="flex items-start gap-1.5"><span class="text-emerald-500 font-bold">✓</span><span>${p}</span></li>`).join('')}
+                    </ul>
+                  </div>
+                  <div>
+                    <div class="font-semibold text-amber-700 mb-1">Points de vigilance</div>
+                    <ul class="space-y-1 text-slate-600">
+                      ${s.cons.map(c => `<li class="flex items-start gap-1.5"><span class="text-amber-500 font-bold">!</span><span>${c}</span></li>`).join('')}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderFullTable() {
+        const tbody = document.getElementById('full-table-body');
+        tbody.innerHTML = computedScenarios.map(s => `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3.5 px-4 sticky left-0 bg-white font-semibold text-slate-900 border-r border-slate-100">
+              <div class="flex items-center gap-2">
+                <span class="h-2.5 w-2.5 rounded-full shrink-0" style="background:${s.color}"></span>
+                <span>${s.shortName}</span>
+              </div>
+            </td>
+            <td class="py-3.5 px-3 text-right text-slate-700">${s.days} j</td>
+            <td class="py-3.5 px-3 text-right font-semibold ${s.nights === 0 ? 'text-emerald-700' : s.nights > 150 ? 'text-red-600' : 'text-amber-700'}">${s.nights}</td>
+            <td class="py-3.5 px-3 text-right font-semibold ${s.isBelowBudget18m ? 'text-red-600' : 'text-emerald-700'}">${fmtCHF(s.monthlyCashflow18m)}</td>
+            <td class="py-3.5 px-3 text-right ${s.teo11y > 0 ? 'text-red-600 font-medium' : 'text-slate-400'}">${s.teo11y > 0 ? '−' + fmtCHF(s.teo11y) : '0 CHF'}</td>
+            <td class="py-3.5 px-3 text-right text-emerald-700">${s.lamalCivilBonus > 0 ? '+' + fmtCHF(s.lamalCivilBonus) : '0 CHF'}</td>
+            <td class="py-3.5 px-3 text-right font-bold text-indigo-900">${fmtCHF(s.wealth10y)}</td>
+            <td class="py-3.5 px-3 text-xs text-slate-600">${s.gradeRisk}</td>
+            <td class="py-3.5 px-3 text-xs text-slate-600">${s.masterCompat}</td>
+            <td class="py-3.5 px-4 text-xs text-slate-600">${s.coupleImpact}</td>
+          </tr>
+        `).join('');
+      }
+
+      /* -------------------------------------------------------------------
+         F. GRAPHIQUES CHART.JS (4 VISUALISATIONS)
+         ------------------------------------------------------------------- */
+      let chartWealth = null;
+      let chartCashflow = null;
+      let chartScatter = null;
+      let chartBreakdown = null;
+
+      function renderWealthToggles() {
+        const container = document.getElementById('wealth-toggles');
+        // Trier par id s1..s8 pour garder un ordre stable dans les filtres
+        const ordered = [...computedScenarios].sort((a, b) => a.id.localeCompare(b.id));
+        container.innerHTML = ordered.map(s => {
+          const checked = visibleCurves.has(s.id);
+          return `
+            <label class="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium cursor-pointer select-none transition ${checked ? 'bg-slate-50 border-slate-300 text-slate-800' : 'bg-white border-slate-200 text-slate-400'}">
+              <input type="checkbox" data-sid="${s.id}" ${checked ? 'checked' : ''} class="wealth-curve-cb sr-only">
+              <span class="h-2.5 w-2.5 rounded-full" style="background:${s.color}; opacity:${checked ? 1 : 0.3}"></span>
+              <span>${s.shortName}</span>
+            </label>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.wealth-curve-cb').forEach(cb => {
+          cb.addEventListener('change', () => {
+            if (cb.checked) visibleCurves.add(cb.dataset.sid);
+            else visibleCurves.delete(cb.dataset.sid);
+            renderWealthToggles();
+            updateWealthChart();
+          });
+        });
+      }
+
+      function populateBreakdownSelect() {
+        const select = document.getElementById('breakdown-scenario-select');
+        const prev = select.value || 's1';
+        const ordered = [...computedScenarios].sort((a, b) => a.id.localeCompare(b.id));
+        select.innerHTML = ordered.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+        select.value = prev;
+      }
+
+      function updateWealthChart() {
+        const ctx = document.getElementById('chart-wealth');
+        if (!ctx) return;
+        const labels = Array.from({ length: 11 }, (_, i) => i === 0 ? 'Départ' : `An ${i}`);
+        const ordered = [...computedScenarios].sort((a, b) => a.id.localeCompare(b.id));
+        const datasets = ordered
+          .filter(s => visibleCurves.has(s.id))
+          .map(s => ({
+            label: s.shortName,
+            data: wealthMode === 'total' ? s.wealthSeries : s.liquidSeries,
+            borderColor: s.color,
+            backgroundColor: s.color + '20',
+            borderWidth: 2.5,
+            pointRadius: 3,
+            pointHoverRadius: 6,
+            tension: 0.25
+          }));
+
+        if (chartWealth) chartWealth.destroy();
+        chartWealth = new Chart(ctx, {
+          type: 'line',
+          data: { labels, datasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: c => `${c.dataset.label} : ${fmtCHF(c.parsed.y)}`
+                }
+              }
+            },
+            scales: {
+              y: {
+                ticks: { callback: v => (v / 1000).toFixed(0) + 'k CHF' },
+                grid: { color: '#f1f5f9' }
+              },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      function updateCashflowChart() {
+        const ctx = document.getElementById('chart-cashflow');
+        if (!ctx) return;
+        const ordered = [...computedScenarios].sort((a, b) => a.id.localeCompare(b.id));
+        const target = ordered[0].targetBudget18m;
+
+        if (chartCashflow) chartCashflow.destroy();
+        chartCashflow = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: ordered.map(s => s.shortName),
+            datasets: [
+              {
+                type: 'bar',
+                label: 'Trésorerie mensuelle (18m)',
+                data: ordered.map(s => s.monthlyCashflow18m),
+                backgroundColor: ordered.map(s => s.isBelowBudget18m ? '#f87171' : '#10b981'),
+                borderRadius: 6
+              },
+              {
+                type: 'line',
+                label: 'Budget cible foyer',
+                data: ordered.map(() => target),
+                borderColor: '#dc2626',
+                borderWidth: 2,
+                borderDash: [6, 4],
+                pointRadius: 0,
+                fill: false
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+              tooltip: { callbacks: { label: c => `${c.dataset.label} : ${fmtCHF(c.parsed.y)}/mois` } }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: { callback: v => fmtCHF(v) },
+                grid: { color: '#f1f5f9' }
+              },
+              x: { ticks: { font: { size: 10 } }, grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      function updateScatterChart() {
+        const ctx = document.getElementById('chart-scatter');
+        if (!ctx) return;
+        const ordered = [...computedScenarios].sort((a, b) => a.id.localeCompare(b.id));
+
+        if (chartScatter) chartScatter.destroy();
+        chartScatter = new Chart(ctx, {
+          type: 'scatter',
+          data: {
+            datasets: ordered.map(s => ({
+              label: s.shortName,
+              data: [{ x: s.nights, y: s.wealth10y }],
+              backgroundColor: s.color,
+              borderColor: '#ffffff',
+              borderWidth: 2,
+              pointRadius: 9,
+              pointHoverRadius: 12
+            }))
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } },
+              tooltip: {
+                callbacks: {
+                  label: c => `${c.dataset.label} : ${c.parsed.x} nuits absent • ${fmtCHF(c.parsed.y)}`
+                }
+              }
+            },
+            scales: {
+              x: {
+                title: { display: true, text: 'Nuits passées loin de la famille (← idéal : 0)', font: { size: 11, weight: 'bold' } },
+                min: -10,
+                max: 260,
+                grid: { color: '#f1f5f9' }
+              },
+              y: {
+                title: { display: true, text: 'Patrimoine net à 10 ans (CHF)', font: { size: 11, weight: 'bold' } },
+                ticks: { callback: v => (v / 1000).toFixed(0) + 'k CHF' },
+                grid: { color: '#f1f5f9' }
+              }
+            }
+          }
+        });
+      }
+
+      function updateBreakdownChart() {
+        const ctx = document.getElementById('chart-breakdown');
+        if (!ctx) return;
+        const selectedId = document.getElementById('breakdown-scenario-select').value || 's1';
+        const s = computedScenarios.find(x => x.id === selectedId) || computedScenarios[0];
+
+        if (chartBreakdown) chartBreakdown.destroy();
+        chartBreakdown = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: ['Épargne liquide (10 ans)', 'Capital 2e pilier LPP', 'Écon. LAMal & Défraiements', 'Taxe TEO payée (10 ans)'],
+            datasets: [{
+              label: s.shortName,
+              data: [s.liquid10y, s.lpp10y, s.lamalCivilBonus, -s.teo10y],
+              backgroundColor: [
+                s.liquid10y >= 0 ? '#4338ca' : '#dc2626',
+                '#059669',
+                '#0ea5e9',
+                '#f59e0b'
+              ],
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: { callbacks: { label: c => fmtCHF(c.parsed.y) } }
+            },
+            scales: {
+              y: {
+                ticks: { callback: v => (v / 1000).toFixed(0) + 'k CHF' },
+                grid: { color: '#f1f5f9' }
+              },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      function updateAllCharts() {
+        renderWealthToggles();
+        populateBreakdownSelect();
+        updateWealthChart();
+        updateCashflowChart();
+        updateScatterChart();
+        updateBreakdownChart();
+      }
+
+      /* -------------------------------------------------------------------
+         G. CHECKLIST PLAN D'ACTION (LOCALSTORAGE)
+         ------------------------------------------------------------------- */
+      const CHECKLIST_GROUPS = [
+        {
+          phase: 'Phase 1 : 0 à 3 mois (Sécuriser la base)',
+          items: [
+            { id: 'c1', text: 'Vérifier notre droit au subside LAMal auprès de l\'OCAM (Canton de Neuchâtel) sur la base de notre dernière taxation.' },
+            { id: 'c2', text: 'Postuler pour un premier poste d\'ingénieur Bachelor (CDI, CDD 6–18 mois ou mission temporaire) dans l\'Arc jurassien.' },
+            { id: 'c3', text: 'Mettre de côté une réserve d\'impôts mensuelle adaptée au barème neuchâtelois (couple marié + 1 enfant).' }
+          ]
+        },
+        {
+          phase: 'Phase 2 : 3 à 18 mois (Fin d\'études de Conjoint 2)',
+          items: [
+            { id: 'c4', text: 'Dès 4 semaines de travail accomplies : garder les fiches de salaire pour verrouiller le calcul APG plein (~202 CHF/j).' },
+            { id: 'c5', text: 'Demander le report de l\'ER si convoqué trop tôt, ou préparer la demande d\'admission au Service Civil (E-Zivi).' },
+            { id: 'c6', text: 'Comparer à deux les options de Master (MSE Energy & Environment vs MSE Mechanical Engineering à la HE-Arc / HEIA-FR).' }
+          ]
+        },
+        {
+          phase: 'Phase 3 : 18 à 36 mois (Service & Master sereins)',
+          items: [
+            { id: 'c7', text: 'Dès que Conjoint 2 a son premier salaire fixe : planifier l\'affectation longue de 180 jours au Service Civil près de chez nous.' },
+            { id: 'c8', text: 'Suspendre la LAMal de Conjoint 1 avant le début de la période > 60 jours (~490 CHF/mois économisés).' },
+            { id: 'c9', text: 'Si choix du Master MSE EnEn : déposer la demande de subvention auprès du Service de l\'énergie NE impérativement AVANT la rentrée.' }
+          ]
+        }
+      ];
+
+      function renderChecklist() {
+        let saved = {};
+        try { saved = JSON.parse(localStorage.getItem('cap_famille_checklist') || '{}'); } catch (e) {}
+
+        const container = document.getElementById('checklist-container');
+        let total = 0, done = 0;
+
+        container.innerHTML = CHECKLIST_GROUPS.map(g => {
+          const itemsHtml = g.items.map(it => {
+            total++;
+            const isChecked = !!saved[it.id];
+            if (isChecked) done++;
+            return `
+              <label class="flex items-start gap-3 rounded-xl border p-3.5 cursor-pointer transition ${isChecked ? 'bg-emerald-50/50 border-emerald-200' : 'bg-slate-50/70 border-slate-200 hover:bg-slate-50'}">
+                <input type="checkbox" data-cid="${it.id}" ${isChecked ? 'checked' : ''} class="checklist-cb mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                <span class="text-sm ${isChecked ? 'line-through text-slate-400' : 'text-slate-700'}">${it.text}</span>
+              </label>
+            `;
+          }).join('');
+
+          return `
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-700 mb-2.5">${g.phase}</h3>
+              <div class="space-y-2">${itemsHtml}</div>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('checklist-progress-text').textContent = `${done} / ${total}`;
+        document.getElementById('checklist-progress-bar').style.width = `${Math.round((done / total) * 100)}%`;
+
+        container.querySelectorAll('.checklist-cb').forEach(cb => {
+          cb.addEventListener('change', () => {
+            saved[cb.dataset.cid] = cb.checked;
+            try { localStorage.setItem('cap_famille_checklist', JSON.stringify(saved)); } catch (e) {}
+            renderChecklist();
+          });
+        });
+      }
+
+      /* -------------------------------------------------------------------
+         H. ÉCOUTEURS D'ÉVÉNEMENTS DU SIMULATEUR & INITIALISATION
+         ------------------------------------------------------------------- */
+      function recalculateAndRender() {
+        runSimulation();
+        renderOverviewCards();
+        renderFullTable();
+        if (currentTab === 'charts') {
+          updateAllCharts();
+        }
+      }
+
+      // Curseurs de priorités
+      ['w-family', 'w-finance', 'w-career'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+          params.wFamily = Number(document.getElementById('w-family').value);
+          params.wFinance = Number(document.getElementById('w-finance').value);
+          params.wCareer = Number(document.getElementById('w-career').value);
+          const sum = Math.max(1, params.wFamily + params.wFinance + params.wCareer);
+          document.getElementById('w-family-val').textContent = Math.round((params.wFamily / sum) * 100) + ' %';
+          document.getElementById('w-finance-val').textContent = Math.round((params.wFinance / sum) * 100) + ' %';
+          document.getElementById('w-career-val').textContent = Math.round((params.wCareer / sum) * 100) + ' %';
+          recalculateAndRender();
+        });
+      });
+
+      // Contrôles du simulateur
+      function bindSlider(inputId, valId, paramKey, formatter) {
+        const el = document.getElementById(inputId);
+        el.addEventListener('input', () => {
+          params[paramKey] = Number(el.value);
+          document.getElementById(valId).textContent = formatter(params[paramKey]);
+          recalculateAndRender();
+        });
+      }
+
+      bindSlider('param-sal1', 'val-sal1', 'sal1', v => fmtCHF(v));
+      bindSlider('param-sal2', 'val-sal2', 'sal2', v => fmtCHF(v));
+      bindSlider('param-expenses', 'val-expenses', 'expenses', v => fmtCHF(v) + '/mois');
+      bindSlider('param-lamal1', 'val-lamal1', 'lamal1', v => fmtCHF(v) + '/mois');
+      bindSlider('param-master-bonus', 'val-master-bonus', 'masterBonus', v => `+${v} %`);
+      bindSlider('param-yield', 'val-yield', 'yieldRate', v => `${v.toFixed(1)} %`);
+
+      document.getElementById('param-ocam').addEventListener('change', (e) => {
+        params.ocam = e.target.checked;
+        recalculateAndRender();
+      });
+
+      document.getElementById('param-study-mode').addEventListener('change', (e) => {
+        params.studyMode = e.target.value;
+        recalculateAndRender();
+      });
+
+      // Mini-calculateur budget
+      document.querySelectorAll('.bud-part').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const sum = Array.from(document.querySelectorAll('.bud-part')).reduce((acc, el) => acc + (Number(el.value) || 0), 0);
+          params.expenses = sum;
+          document.getElementById('param-expenses').value = Math.min(7500, Math.max(3000, sum));
+          document.getElementById('val-expenses').textContent = fmtCHF(sum) + '/mois';
+          recalculateAndRender();
+        });
+      });
+
+      // Réinitialiser paramètres
+      document.getElementById('reset-params-btn').addEventListener('click', () => {
+        params = { ...DEFAULT_PARAMS };
+        document.getElementById('param-sal1').value = params.sal1;
+        document.getElementById('val-sal1').textContent = fmtCHF(params.sal1);
+        document.getElementById('param-sal2').value = params.sal2;
+        document.getElementById('val-sal2').textContent = fmtCHF(params.sal2);
+        document.getElementById('param-expenses').value = params.expenses;
+        document.getElementById('val-expenses').textContent = fmtCHF(params.expenses) + '/mois';
+        document.getElementById('param-lamal1').value = params.lamal1;
+        document.getElementById('val-lamal1').textContent = fmtCHF(params.lamal1) + '/mois';
+        document.getElementById('param-master-bonus').value = params.masterBonus;
+        document.getElementById('val-master-bonus').textContent = `+${params.masterBonus} %`;
+        document.getElementById('param-yield').value = params.yieldRate;
+        document.getElementById('val-yield').textContent = `${params.yieldRate.toFixed(1)} %`;
+        document.getElementById('param-ocam').checked = params.ocam;
+        document.getElementById('param-study-mode').value = params.studyMode;
+        document.getElementById('bud-rent').value = 1650;
+        document.getElementById('bud-lamal').value = 1050;
+        document.getElementById('bud-food').value = 1100;
+        document.getElementById('bud-misc').value = 800;
+        recalculateAndRender();
+        showToast('Paramètres réinitialisés aux valeurs par défaut.');
+      });
+
+      // Bascule Patrimoine total vs Épargne liquide
+      const btnTotal = document.getElementById('wealth-mode-total');
+      const btnLiquid = document.getElementById('wealth-mode-liquid');
+      btnTotal.addEventListener('click', () => {
+        wealthMode = 'total';
+        btnTotal.className = 'rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-indigo-700 shadow-sm transition';
+        btnLiquid.className = 'rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 transition';
+        updateWealthChart();
+      });
+      btnLiquid.addEventListener('click', () => {
+        wealthMode = 'liquid';
+        btnLiquid.className = 'rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-indigo-700 shadow-sm transition';
+        btnTotal.className = 'rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 transition';
+        updateWealthChart();
+      });
+
+      // Sélecteur décomposition financière
+      document.getElementById('breakdown-scenario-select').addEventListener('change', updateBreakdownChart);
+
+      // Initialisation au chargement
+      renderChecklist();
+      if (sessionStorage.getItem('cap_famille_unlocked') === '1') {
+        unlockApp();
+      } else {
+        pwdInput.focus();
+      }
+    })();
+  </script>
+</body>
+</html>
